@@ -1,4 +1,4 @@
-import { vizFrame, controlsBar, text, rect, line, circle, C, iou } from './kit.js';
+import { vizFrame, controlsBar, text, rect, line, circle, C, iou, isPhone } from './kit.js';
 import { readout } from '../ui/dom.js';
 
 const POINTS = [
@@ -15,13 +15,14 @@ const START = [
 const CLUSTER_COLORS = [C.cyan, C.accent, C.amber];
 
 export default function anchors() {
-  const { wrap, svg } = vizFrame();
+  const phone = isPhone();
+  const { wrap, svg } = vizFrame(phone ? { w: 360, h: 292 } : { w: 1000, h: 520 });
   let anchors = START.map((a) => [...a]);
   let iteration = 0;
   let assignment = null;
 
   const info = readout([['iteration', '0'], ['anchors', '—'], ['mean IoU', '—']]);
-  const plot = { x: 90, y: 60, w: 560, h: 500 };
+  const plot = phone ? { x: 46, y: 30, w: 292, h: 156 } : { x: 74, y: 66, w: 500, h: 380 };
 
   function assign() {
     assignment = POINTS.map((p) => {
@@ -58,53 +59,83 @@ export default function anchors() {
     return total / POINTS.length;
   }
 
+  const sx = (v) => plot.x + v * plot.w;
+  const sy = (v) => plot.y + plot.h - v * plot.h;
+
   function render() {
     if (!assignment) assign();
     svg.innerHTML = '';
-    svg.append(
-      text(plot.x, 34, 'every ground-truth box, plotted by shape', { size: 17, fill: C.faint, letter: '0.05em' }),
-      text(plot.x + plot.w, 34, 'width →', { size: 15, fill: C.faint, anchor: 'end' })
-    );
-    svg.append(text(plot.x - 14, plot.y + plot.h + 34, 'height ↑', { size: 15, fill: C.faint, anchor: 'end' }));
 
-    svg.append(rect(plot.x, plot.y, plot.w, plot.h, { fill: 'var(--surface)', opacity: 0.6, rx: 8 }));
-    for (let i = 1; i < 5; i += 1) {
-      svg.append(line(plot.x + (plot.w / 5) * i, plot.y, plot.x + (plot.w / 5) * i, plot.y + plot.h, { stroke: C.line, sw: 1 }));
-      svg.append(line(plot.x, plot.y + (plot.h / 5) * i, plot.x + plot.w, plot.y + (plot.h / 5) * i, { stroke: C.line, sw: 1 }));
+    // ---------- the plot ----------
+    svg.append(text(phone ? 12 : 12, 20, 'EVERY GROUND-TRUTH BOX, PLOTTED BY SHAPE', { size: phone ? 9 : 15, fill: C.faint, letter: '0.1em' }));
+
+    svg.append(rect(plot.x, plot.y, plot.w, plot.h, { fill: 'var(--surface)', opacity: 0.55, rx: 6 }));
+    const ticks = phone ? [0.5, 1] : [0.25, 0.5, 0.75, 1];
+    for (const t of ticks) {
+      svg.append(line(sx(t), plot.y, sx(t), plot.y + plot.h, { stroke: C.line, sw: 1 }));
+      svg.append(line(plot.x, sy(t), plot.x + plot.w, sy(t), { stroke: C.line, sw: 1 }));
+      svg.append(text(sx(t), plot.y + plot.h + (phone ? 12 : 18), String(t), { size: phone ? 8 : 13, mono: true, anchor: 'middle', fill: C.faint }));
+      svg.append(text(plot.x - (phone ? 5 : 9), sy(t) + 4, String(t), { size: phone ? 8 : 13, mono: true, anchor: 'end', fill: C.faint }));
     }
+    svg.append(text(plot.x + plot.w, plot.y + plot.h + (phone ? 24 : 40), 'width →', { size: phone ? 9 : 14, anchor: 'end', fill: C.faint }));
+    svg.append(text(phone ? 12 : plot.x - 46, phone ? 44 : plot.y - 12, 'height ↑', { size: phone ? 9 : 14, fill: C.faint }));
 
+    // which anchor each box belongs to
     POINTS.forEach((p, idx) => {
-      svg.append(circle(plot.x + p[0] * plot.w, plot.y + plot.h - p[1] * plot.h, 8, { fill: CLUSTER_COLORS[assignment[idx]], opacity: 0.85 }));
+      const a = anchors[assignment[idx]];
+      svg.append(line(sx(p[0]), sy(p[1]), sx(a[0]), sy(a[1]), { stroke: CLUSTER_COLORS[assignment[idx]], sw: 1, opacity: 0.32 }));
+    });
+    POINTS.forEach((p, idx) => {
+      svg.append(circle(sx(p[0]), sy(p[1]), phone ? 3.2 : 6, { fill: CLUSTER_COLORS[assignment[idx]], opacity: 0.9 }));
     });
 
     anchors.forEach((a, i) => {
-      const cx = plot.x + a[0] * plot.w;
-      const cy = plot.y + plot.h - a[1] * plot.h;
-      svg.append(circle(cx, cy, 17, { stroke: CLUSTER_COLORS[i], sw: 3 }));
-      svg.append(line(cx - 26, cy, cx + 26, cy, { stroke: CLUSTER_COLORS[i], sw: 2, dash: '5 5' }));
-      svg.append(line(cx, cy - 26, cx, cy + 26, { stroke: CLUSTER_COLORS[i], sw: 2, dash: '5 5' }));
-      svg.append(text(cx + 22, cy - 22, `A${i + 1}`, { size: 16, mono: true, fill: CLUSTER_COLORS[i] }));
+      const cx = sx(a[0]);
+      const cy = sy(a[1]);
+      const r = phone ? 8 : 15;
+      svg.append(circle(cx, cy, r, { fill: 'var(--bg)', opacity: 0.75 }));
+      svg.append(circle(cx, cy, r, { stroke: CLUSTER_COLORS[i], sw: phone ? 1.8 : 2.5 }));
+      svg.append(line(cx - r * 1.5, cy, cx + r * 1.5, cy, { stroke: CLUSTER_COLORS[i], sw: 1.5, dash: '4 4' }));
+      svg.append(line(cx, cy - r * 1.5, cx, cy + r * 1.5, { stroke: CLUSTER_COLORS[i], sw: 1.5, dash: '4 4' }));
+      svg.append(text(cx + r + 4, cy - r - 2, `A${i + 1}`, { size: phone ? 9 : 15, mono: true, fill: CLUSTER_COLORS[i] }));
     });
 
-    const px = 720;
-    svg.append(text(px, 34, 'what the anchors look like', { size: 17, fill: C.faint, letter: '0.05em' }));
-    anchors.forEach((a, i) => {
-      const boxW = a[0] * 220;
-      const boxH = a[1] * 220;
-      const x = px + 20;
-      const y = 80 + i * 150;
-      svg.append(rect(x, y, boxW, boxH, { stroke: CLUSTER_COLORS[i], sw: 2.5, rx: 4 }));
-      svg.append(text(x, y - 10, `anchor ${i + 1}: ${a[0].toFixed(2)} x ${a[1].toFixed(2)}`, { size: 14, mono: true, fill: CLUSTER_COLORS[i] }));
-    });
-
-    svg.append(
-      text(
-        plot.x + plot.w / 2,
-        plot.y + plot.h + 40,
-        iteration === 0 ? 'initial guesses: three anchor shapes' : `after ${iteration} iteration${iteration > 1 ? 's' : ''}: anchors moved to the average of their boxes`,
-        { size: 17, anchor: 'middle', fill: C.faint }
-      )
-    );
+    // ---------- the shapes those anchors stand for ----------
+    if (phone) {
+      svg.append(text(12, 232, 'WHAT THEY LOOK LIKE', { size: 9, fill: C.faint, letter: '0.1em' }));
+      anchors.forEach((a, i) => {
+        const bx = 16 + i * 114;
+        const base = 286;
+        const k = 52;
+        const w = a[0] * k;
+        const h = a[1] * k;
+        svg.append(rect(bx, base - h, w, h, { stroke: CLUSTER_COLORS[i], sw: 1.6, rx: 2 }));
+        svg.append(text(bx + w + 5, base - 4, `${a[0].toFixed(2)}x${a[1].toFixed(2)}`, { size: 8, mono: true, fill: CLUSTER_COLORS[i] }));
+      });
+    } else {
+      const px = 640;
+      const pw = 320;
+      svg.append(text(px, 66, 'WHAT THOSE ANCHORS LOOK LIKE', { size: 15, fill: C.faint, letter: '0.1em' }));
+      const counts = [0, 0, 0];
+      POINTS.forEach((_, idx) => { counts[assignment[idx]] += 1; });
+      anchors.forEach((a, i) => {
+        const y = 96 + i * 132;
+        const k = 150;
+        const w = a[0] * k;
+        const h = a[1] * k;
+        svg.append(rect(px, y, pw, 116, { fill: 'var(--surface)', opacity: 0.5, stroke: C.line, sw: 1, rx: 8 }));
+        svg.append(rect(px + 18, y + 104 - h, w, h, { stroke: CLUSTER_COLORS[i], sw: 2.4, rx: 3 }));
+        svg.append(text(px + 190, y + 34, `anchor ${i + 1}`, { size: 15, fill: CLUSTER_COLORS[i], weight: 600 }));
+        svg.append(text(px + 190, y + 58, `${a[0].toFixed(2)} x ${a[1].toFixed(2)}`, { size: 15, mono: true, fill: C.text }));
+        svg.append(text(px + 190, y + 80, `${counts[i]} box${counts[i] === 1 ? '' : 'es'}`, { size: 13, fill: C.faint }));
+      });
+      svg.append(
+        text(px, 500, iteration === 0 ? 'three guesses, before any boxes are assigned' : `after ${iteration} iteration${iteration > 1 ? 's' : ''}: each anchor is the mean of its boxes`, {
+          size: 13,
+          fill: C.faint,
+        })
+      );
+    }
 
     const miou = meanIoU();
     info.innerHTML = '';

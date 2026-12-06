@@ -81,16 +81,16 @@ export default function loss() {
         ['objectness', objLoss, C.accent],
         ['class', clsLoss, C.amber],
       ];
-      svg.append(text(12, 262, 'LOSS AFTER THIS STEP', { size: 10, fill: C.faint, letter: '0.1em' }));
+      svg.append(text(12, 254, 'LOSS AFTER THIS STEP', { size: 10, fill: C.faint, letter: '0.1em' }));
       rows.forEach(([label, value, color], i) => {
-        const y = 282 + i * 26;
-        svg.append(text(12, y + 11, label, { size: 11, fill: C.dim }));
+        const y = 272 + i * 24;
+        svg.append(text(12, y + 10, label, { size: 11, fill: C.dim }));
         bar(104, y, 150, value, 5, color, { h: 12 });
-        svg.append(text(348, y + 11, value.toFixed(2), { size: 11, mono: true, anchor: 'end', fill: C.text }));
+        svg.append(text(348, y + 10, value.toFixed(2), { size: 11, mono: true, anchor: 'end', fill: C.text }));
       });
-      svg.append(line(12, 362, 348, 362, { stroke: C.line, sw: 1 }));
-      svg.append(text(12, 348, 'total', { size: 12, fill: C.dim }));
-      svg.append(text(348, 348, total.toFixed(2), { size: 18, mono: true, anchor: 'end', weight: 650, fill: C.text }));
+      svg.append(line(12, 338, 348, 338, { stroke: C.line, sw: 1 }));
+      svg.append(text(12, 356, 'total', { size: 12, fill: C.dim }));
+      svg.append(text(348, 356, total.toFixed(2), { size: 17, mono: true, anchor: 'end', weight: 650, fill: C.text }));
     } else {
       // ---------- the three terms ----------
       const bx = 520;

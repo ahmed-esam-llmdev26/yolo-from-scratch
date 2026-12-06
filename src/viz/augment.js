@@ -117,10 +117,10 @@ export default function augment() {
       OPS.forEach(([key, label, note], i) => {
         const y = 84 + i * 74;
         const on = key === 'crop' ? state.crop > 1 : state[key];
-        svg.append(rect(608, y, 376, 58, { fill: on ? 'var(--surface-2)' : 'none', stroke: on ? C.accent : C.line, sw: 1.5, rx: 8, opacity: on ? 1 : 0.8 }));
+        svg.append(rect(608, y, 356, 58, { fill: on ? 'var(--surface-2)' : 'none', stroke: on ? C.accent : C.line, sw: 1.5, rx: 8, opacity: on ? 1 : 0.8 }));
         svg.append(text(624, y + 26, label, { size: 17, weight: 600, fill: on ? C.text : C.dim }));
         svg.append(text(624, y + 46, note, { size: 14, fill: on ? C.dim : C.faint }));
-        svg.append(text(968, y + 26, on ? 'on' : 'off', { size: 14, mono: true, anchor: 'end', fill: on ? C.accent : C.faint }));
+        svg.append(text(948, y + 26, on ? 'on' : 'off', { size: 14, mono: true, anchor: 'end', fill: on ? C.accent : C.faint }));
       });
       svg.append(text(608, 400, 'a label that does not follow the pixels is a wrong label', { size: 14, fill: C.faint }));
     }

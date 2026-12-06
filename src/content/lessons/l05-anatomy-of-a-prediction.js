@@ -3,7 +3,7 @@ export default {
   phase: 2,
   title: 'Anatomy of a prediction',
   summary: 'The five numbers in every box, and what each one really means.',
-  minutes: 8,
+  minutes: 14,
   steps: [
     {
       title: 'Five numbers and a class',
@@ -69,6 +69,44 @@ h  = th * image_h
 x1 = cx - w / 2
 y1 = cy - h / 2
 cls = probs.argmax()`,
+      },
+    },
+    {
+      title: 'The decode arithmetic, end to end',
+      viz: 'encoding',
+      props: { box: { cx: 0.32, cy: 0.68, w: 0.28, h: 0.22, conf: 0.88 } },
+      caption: 'Four network numbers become four pixel numbers.',
+      body: `<p>The network does not output pixels. It outputs small offsets, and decoding turns them into a box. For a 7 x 7 grid over a 640-pixel image, cell (2, 4) with <code>tx=0.24, ty=0.76, tw=0.28, th=0.22</code> decodes like this.</p>
+        <p>The centre lands inside cell (2, 4) because the cell index is added to the offset, then divided by the grid size. Width and height are fractions of the whole image, so they need no cell at all. That asymmetry is the single most confusing part of YOLO's encoding, and it is worth reading twice.</p>`,
+      worked: {
+        title: 'Decoding one box',
+        lines: [
+          'grid 7x7, image 640, cell (col 2, row 4)',
+          'tx 0.24  ty 0.76  tw 0.28  th 0.22',
+          '',
+          'cx = (2 + 0.24) / 7 * 640 = 204.8',
+          'cy = (4 + 0.76) / 7 * 640 = 435.2',
+          'w  = 0.28 * 640          = 179.2',
+          'h  = 0.22 * 640          = 140.8',
+          '',
+          'corner: x 115.2  y 364.8  w 179.2  h 140.8',
+        ],
+      },
+      exercise: {
+        q: `<p>Same grid and image, cell (6, 0), <code>tx=0.5, ty=0.5, tw=0.1, th=0.1</code>. Where is the box, and can it extend outside its own cell?</p>`,
+        a: `<p>Centre is <code>(6.5 / 7 * 640, 0.5 / 7 * 640) = (594.3, 45.7)</code>, size is <code>64 x 64</code>, so the box runs from <code>x=562.3, y=13.7</code>. It fits inside its cell this time, but nothing forces that: a cell at the top edge with a large <code>th</code> will happily predict a box that hangs off the image. Clipping happens at the end, in your post-processing, not inside the model.</p>`,
+      },
+    },
+    {
+      title: 'What breaks: boxes that escape their cell',
+      viz: 'encoding',
+      props: { box: { cx: 0.5, cy: 0.5, w: 0.6, h: 0.5, conf: 0.7 } },
+      caption: 'A cell can predict a box much larger than itself.',
+      body: `<p>Because width and height are fractions of the whole image, a prediction from one small cell can cover half the frame. That is a feature: a 20 x 20 grid could never cover a bus otherwise.</p>
+        <p>It is also a trap when you write your own loss. The box loss is computed on the decoded box, not on the raw numbers, so a small error in <code>tw</code> is a large error in pixels for big boxes and a tiny one for small boxes. That is why YOLO compares <code>sqrt(w)</code> and <code>sqrt(h)</code> in the original loss, and why later versions switch to CIoU, which handles the same problem more gracefully.</p>`,
+      warn: {
+        label: 'What breaks',
+        body: `<p>If your model trains but every predicted box is enormous, check whether you are decoding with the grid size in the wrong place. Using <code>tw</code> as a fraction of the cell rather than the image makes every box 7 times too small on a 7 x 7 grid, and the loss will fight the labels forever.</p>`,
       },
     },
   ],

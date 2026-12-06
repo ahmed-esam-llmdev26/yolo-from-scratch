@@ -181,7 +181,7 @@
 .worked-body {
   margin: 0;
   font-family: var(--mono);
-  font-size: 12.5px;
+  font-size: 12px;
   line-height: 1.7;
   color: var(--dim);
   white-space: pre-wrap;

@@ -3,7 +3,7 @@ export default {
   phase: 2,
   title: 'IoU and NMS',
   summary: 'How to measure overlap, and how to delete the duplicates a detector produces.',
-  minutes: 9,
+  minutes: 13,
   steps: [
     {
       title: 'A detector always produces duplicates',
@@ -68,6 +68,42 @@ export default {
         overlaps = [iou(boxes[i], boxes[j]) for j in rest]
         order = rest[[o <= iou_threshold for o in overlaps]]
     return keep`,
+      },
+    },
+    {
+      title: 'IoU by hand',
+      viz: 'iou',
+      props: {},
+      caption: 'Intersection over union, with real numbers.',
+      body: `<p>IoU is the area the two boxes share, divided by the area they cover together. Both boxes are the same size here, so the arithmetic stays readable.</p>
+        <p>It is scale-free: 0.5 means "half as much overlap as possible" whether the boxes are 20 pixels or 2,000. That is exactly why it is used for both suppression and scoring.</p>`,
+      worked: {
+        title: 'One pair of boxes',
+        lines: [
+          'A: x 100  y 100  w 200  h 200   area 40,000',
+          'B: x 150  y 140  w 200  h 200   area 40,000',
+          '',
+          'overlap  x 150..300 (150)  y 140..300 (160)',
+          'intersection = 150 * 160          = 24,000',
+          'union     = 40,000 + 40,000 - 24,000 = 56,000',
+          'IoU          = 24,000 / 56,000    = 0.43',
+        ],
+      },
+      exercise: {
+        q: `<p>Two identical boxes, but one is shifted by exactly half its width. What is the IoU?</p>`,
+        a: `<p>For two 200-wide boxes offset by 100, the overlap is 100 x 200 = 20,000 and the union is 40,000 + 40,000 - 20,000 = 60,000, so IoU is <code>0.33</code>. A 0.5 threshold would keep both boxes as separate detections, which is why crowded scenes need a lower threshold or a smarter matcher.</p>`,
+      },
+    },
+    {
+      title: 'What breaks: NMS deleting real objects',
+      viz: 'nms',
+      props: { threshold: 0.45 },
+      caption: 'Suppression cannot tell a duplicate from a neighbour.',
+      body: `<p>Greedy NMS only knows geometry. Two people standing shoulder to shoulder produce two boxes that overlap heavily, and if the threshold is low the weaker one is deleted even though it was correct.</p>
+        <p>Soft-NMS scores the overlap instead of deleting outright. Class-aware NMS only suppresses within a class, so a "person" box no longer deletes an overlapping "backpack". And YOLO26 removes the problem at the source by training the network to emit one box per object.</p>`,
+      warn: {
+        label: 'What breaks',
+        body: `<p>If your model reports high mAP on validation but the demo looks like it is missing people in crowds, the metric is fine and the post-processing is not. Validation mAP is usually computed with the same NMS settings, so it can hide the problem. Compare the count of boxes before and after NMS on a crowded frame.</p>`,
       },
     },
   ],

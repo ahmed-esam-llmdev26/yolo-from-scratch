@@ -3,7 +3,7 @@ export default {
   phase: 4,
   title: 'The YOLO family tree',
   summary: 'Ten years of changes, and which ones actually mattered.',
-  minutes: 8,
+  minutes: 14,
   steps: [
     {
       title: '2015: one shot',
@@ -53,6 +53,41 @@ export default {
       caption: 'The architecture stayed boring. The details did the work.',
       body: `<p>Across ten years, the backbone got better, the neck got standardised, and the head got simpler. The grid, the confidence score, the box encoding and the loss stayed recognisable.</p>
         <p>What changed most was everything around the model: label assignment, training recipes, export formats, and the tooling that lets one person train a detector on a laptop.</p>`,
+    },
+    {
+      title: 'Ten years, in numbers',
+      viz: 'timeline',
+      props: { selected: 7 },
+      caption: 'What each generation actually bought.',
+      body: `<p>The family tree reads like a list of features, but the useful comparison is what each version did to the accuracy-speed curve. Each generation moved the curve, rather than sliding along it.</p>
+        <p>Treat published numbers as directional, not exact: they depend on hardware, input size and the benchmark. The shape of the progress is what you should remember.</p>`,
+      worked: {
+        title: 'The same benchmark, ten years apart',
+        lines: [
+          'YOLOv1  2015   45 FPS  Titan X  63.4 mAP  VOC07',
+          'YOLOv3  2018   30 FPS  Titan X  57.9 mAP  COCO50',
+          'YOLOv8  2023   80 FPS  A100     53.9 mAP  COCO5-95',
+          'YOLO26  2026   up to 43% faster on CPU (nano)',
+          '',
+          'different benchmarks: read the trend, not digits',
+        ],
+      },
+      exercise: {
+        q: `<p>You need a detector that runs on a Raspberry Pi at 5 FPS. Which part of the family tree matters most to you, and which does not?</p>`,
+        a: `<p>CPU inference speed and model size matter most, which points at the nano variant of the newest generation, since YOLO26's headline gain is exactly CPU latency. mAP differences of a few points matter least, because at 5 FPS you are already trading accuracy for speed and the deployment bottleneck is the board, not the benchmark.</p>`,
+      },
+    },
+    {
+      title: 'What stayed the same',
+      viz: 'architecture',
+      props: { selected: 'neck' },
+      caption: 'Ten years of change around an unchanged core.',
+      body: `<p>Strip the version numbers and the same five ideas are still there in 2026: a backbone that turns pixels into features, a neck that fuses scales, a grid of cells, a per-cell prediction of a box and a class, and a way to remove duplicates.</p>
+        <p>What changed is everything around them: better blocks, better assignment, better losses, better tooling. That is why learning one version carefully transfers to the rest.</p>`,
+      warn: {
+        label: 'What breaks',
+        body: `<p>The most common upgrade mistake is assuming an old trick still applies. Anchor tuning, mosaic in the last ten epochs, and NMS settings are all version-specific. Read the training defaults of the version you actually installed instead of copying a recipe from a two-year-old tutorial.</p>`,
+      },
     },
   ],
 };

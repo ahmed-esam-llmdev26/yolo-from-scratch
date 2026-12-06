@@ -3,7 +3,7 @@ export default {
   phase: 3,
   title: 'Precision, recall and mAP',
   summary: 'The three numbers every detector paper reports, and what they hide.',
-  minutes: 9,
+  minutes: 15,
   steps: [
     {
       title: 'Accuracy is the wrong word',
@@ -62,6 +62,44 @@ dog         500       216      0.763  0.669   0.741   0.489`,
       caption: 'Two very different exams.',
       body: `<p><code>mAP50</code> counts a detection as correct if its IoU with the truth is above 0.5. <code>mAP50-95</code> averages the score over ten IoU thresholds from 0.5 to 0.95, so a box must be tight, not just roughly right.</p>
         <p>COCO reports 0.5:0.95 as the headline number because 0.5 is forgiving enough to hide sloppy localisation. When someone quotes a mAP without saying which, the honest answer is "which one?".</p>`,
+    },
+    {
+      title: 'Precision and recall by hand',
+      viz: 'metrics',
+      props: { threshold: 0.5 },
+      caption: 'Twenty predictions, four numbers, two ratios.',
+      body: `<p>Here is a concrete validation pass on a dataset with ten real objects. The model returned twelve boxes: nine correct, three false alarms, and it missed one object.</p>
+        <p>Precision asks "of the boxes I drew, how many were right". Recall asks "of the objects that exist, how many did I find". They pull against each other: lower the confidence threshold and recall rises while precision falls.</p>`,
+      worked: {
+        title: 'One pass, ten objects',
+        lines: [
+          'true objects      10',
+          'boxes returned    12',
+          'correct (TP)       9',
+          'false alarms (FP)  3',
+          'missed (FN)        1',
+          '',
+          'precision = 9 / 12 = 0.75',
+          'recall    = 9 / 10 = 0.90',
+          'F1        = 2*0.75*0.90 / (0.75+0.90) = 0.82',
+        ],
+      },
+      exercise: {
+        q: `<p>Same dataset, but you raise the confidence threshold and the model now returns 8 boxes, all correct. What are precision and recall, and which is the better model?</p>`,
+        a: `<p>Precision is <code>8 / 8 = 1.00</code> and recall is <code>8 / 10 = 0.80</code>. Neither is "better": one is tuned for not crying wolf, the other for not missing things. That is exactly why AP integrates over all thresholds instead of picking one, so the comparison does not depend on where you set the dial.</p>`,
+      },
+    },
+    {
+      title: 'What breaks: a great mAP on useless data',
+      viz: 'metrics',
+      props: { threshold: 0.3 },
+      caption: 'Metrics describe the dataset as much as the model.',
+      body: `<p>A model that scores 0.85 mAP on a balanced, clean validation set can score 0.4 in production. The usual causes are not the model: a different camera, a different time of day, or a class that was rare in training.</p>
+        <p>So read the per-class table, not the headline. One class at 0.2 and the rest at 0.85 averages to a respectable number that hides a broken feature.</p>`,
+      warn: {
+        label: 'What breaks',
+        body: `<p>If one class has a mAP of exactly zero, the class index in your label files does not match the class list in your YAML. The model is being taught that class N means one thing and told at evaluation that it means another. Check the ordering before you retrain for another hundred epochs.</p>`,
+      },
     },
   ],
 };

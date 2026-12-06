@@ -3,7 +3,7 @@ export default {
   phase: 1,
   title: 'Pixels, channels and convolutions',
   summary: 'How a picture becomes numbers, and how filters turn those numbers into features.',
-  minutes: 9,
+  minutes: 13,
   steps: [
     {
       title: 'An image is a grid of numbers',
@@ -50,6 +50,29 @@ export default {
       try: 'Cycle through vertical, horizontal, blur and sharpen with the same window selected.',
     },
     {
+      title: 'The arithmetic of one layer',
+      viz: 'convolution',
+      props: { kernel: 'vertical', pos: 32 },
+      caption: 'Every layer has three numbers you can compute in your head.',
+      body: `<p>Three numbers describe a convolutional layer: how big the output is, how many parameters it has, and how much work it does.</p>
+        <p>Output size follows <code>(W - K + 2P) / S + 1</code>, where W is the input side, K the kernel, P the padding and S the stride. A 640-wide input, a 3 x 3 kernel, padding 1 and stride 1 gives <code>(640 - 3 + 2) / 1 + 1 = 640</code>. Same size, which is why padding 1 with a 3 x 3 kernel is the default everywhere.</p>
+        <p>Parameters are <code>K * K * C_in * C_out + C_out</code>. For 3 input channels, 32 output filters and a 3 x 3 kernel that is <code>3 * 3 * 3 * 32 + 32 = 896</code>. Tiny. The cost is not in the parameters, it is in the multiplications.</p>`,
+      worked: {
+        title: 'One 3 x 3 layer, three numbers',
+        lines: [
+          'input      640 x 640 x 3',
+          'kernel     3 x 3, 32 filters, stride 1, pad 1',
+          'output     640 x 640 x 32',
+          'params     3*3*3*32 + 32          = 896',
+          'multiplies 640*640*32*3*3*3   = 353,894,400',
+        ],
+      },
+      exercise: {
+        q: `<p>A layer takes a 320 x 320 x 64 input, uses a 3 x 3 kernel with stride 2 and padding 1, and outputs 128 channels. What is the output shape, and how many parameters does the layer have?</p>`,
+        a: `<p>Output side is <code>(320 - 3 + 2) / 2 + 1 = 160</code>, so the shape is <code>160 x 160 x 128</code>. Parameters are <code>3 * 3 * 64 * 128 + 128 = 73,856</code>. Stride 2 is how a network halves resolution without a separate pooling layer, which is exactly what the backbone does before the detection head reads the grid.</p>`,
+      },
+    },
+    {
       title: 'Stack the maps and features get abstract',
       viz: 'convolution',
       props: { kernel: 'sharpen', pos: 20 },
@@ -70,6 +93,18 @@ kernel = np.array([[-1, 0, 1],
                    [-1, 0, 1]])
 
 feature = (image * kernel).sum()   # 2.4: a strong vertical edge`,
+      },
+    },
+    {
+      title: 'What breaks when you get the shapes wrong',
+      viz: 'convolution',
+      props: { kernel: 'blur', pos: 28 },
+      caption: 'Most bugs in a detector are shape bugs wearing a costume.',
+      body: `<p>A model that trains without error and predicts nonsense is almost always a shape mismatch somewhere: channels in the wrong order, a stride that halves the grid when the head expects the original size, or a feature map flattened with the wrong ordering.</p>
+        <p>Two habits prevent nearly all of it. Print the shape at the end of every block while you build, and keep the units straight: <code>N, C, H, W</code> in PyTorch, <code>N, H, W, C</code> in TensorFlow and in most image libraries. Mixing those two is the single most common first-day bug.</p>`,
+      warn: {
+        label: 'What breaks',
+        body: `<p>If your loss goes to NaN in the first fifty steps, check the input range before you touch the learning rate. Pixels in 0..255 instead of 0..1 turn a normal gradient into a huge one, and the first update blows the weights up.</p>`,
       },
     },
   ],

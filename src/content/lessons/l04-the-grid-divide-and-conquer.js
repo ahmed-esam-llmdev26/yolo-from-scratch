@@ -3,7 +3,7 @@ export default {
   phase: 2,
   title: 'The grid: divide and conquer',
   summary: 'Why YOLO chops the image into cells, and how a cell knows which object is its job.',
-  minutes: 8,
+  minutes: 13,
   steps: [
     {
       title: 'Divide the image into cells',
@@ -67,6 +67,40 @@ classes = cell[10:] # 20 probabilities`,
       caption: 'Every cell answers, every step of training.',
       body: `<p>Once you accept the grid, everything else follows. The model always outputs the same number of predictions, whether the image has one object or none. Training compares every cell's answer to the truth. Inference reads the same tensor back.</p>
         <p>It also explains the failure modes you will meet later: two objects in one cell, an object split across a boundary, a tiny object smaller than a cell. None of them are bugs. They are consequences of the grid, and each one was fixed by a later version.</p>`,
+    },
+    {
+      title: 'Two objects in one cell',
+      viz: 'grid',
+      props: { s: 7 },
+      caption: 'A cell with two centres can only answer once.',
+      body: `<p>The grid rule is "the cell containing the centre owns the object". When two objects share a cell, both are owned by it, and the cell has to choose. In YOLOv1 it could only be right about one, and the other object became a training error the model could never remove.</p>
+        <p>This is not a rare edge case. On a coarse grid it happens constantly: a crowd, a table of cups, a shelf of boxes. The fixes came in stages. More boxes per cell gave the cell more answers. Finer grids gave objects smaller cells to share. Anchor boxes gave each prediction a different shape to specialise in.</p>`,
+      warn: {
+        label: 'What breaks',
+        body: `<p>Symptoms of cell collision in a trained model: recall that plateaus no matter how long you train, and misses that cluster where objects are close together. Before blaming the model, draw the grid over a few failing images. If the misses are in shared cells, the ceiling is architectural.</p>`,
+      },
+    },
+    {
+      title: 'Count the predictions',
+      viz: 'grid',
+      props: { s: 13 },
+      caption: 'Grid size times boxes times classes is the whole output.',
+      body: `<p>The output tensor is fully determined by three choices: grid size, boxes per cell, and number of classes. Change any of them and the tensor changes shape, which is why a checkpoint only loads into the architecture it was trained with.</p>
+        <p>Later versions stack three grids, so the total is the sum over scales. A 640-pixel YOLOv5s with 80 classes outputs 3 x (80 x 80 + 40 x 40 + 20 x 20) x 3 x 85 numbers: 25,500 predictions per image, of which almost all are background.</p>`,
+      worked: {
+        title: 'From grid to tensor',
+        lines: [
+          'YOLOv1   7x7  x 2 boxes x (5+20)  = 1,470',
+          'YOLOv3  13x13 x 3 boxes x (5+80)  = 43,095',
+          'YOLOv5  3 scales, 3 boxes, 85     = 25,500',
+          '',
+          'always: cells x boxes x per-box numbers',
+        ],
+      },
+      exercise: {
+        q: `<p>A model uses one 20 x 20 grid, 3 boxes per cell and 5 classes, with the modern layout of 4 box numbers plus one score per class. How many predictions per image, and how many numbers in the output tensor?</p>`,
+        a: `<p>Predictions are <code>20 * 20 * 3 = 1,200</code>. Each prediction holds <code>4 + 5 = 9</code> numbers, so the tensor is <code>1,200 * 9 = 10,800</code> numbers, or <code>20 x 20 x 27</code> before flattening. Compare that with the number of real objects in the image, usually under twenty: that gap is the class imbalance every detector has to survive.</p>`,
+      },
     },
   ],
 };

@@ -3,7 +3,7 @@ export default {
   phase: 3,
   title: 'The loss: how YOLO learns',
   summary: 'Three kinds of error, one number to minimise.',
-  minutes: 8,
+  minutes: 15,
   steps: [
     {
       title: 'Learning is just lowering a number',
@@ -54,6 +54,55 @@ export default {
 # box_loss  : how far the boxes are from the truth
 # cls_loss  : how wrong the class scores are
 # dfl_loss  : how sharp the box edges are (YOLOv8 onwards)`,
+      },
+    },
+    {
+      title: 'The loss with real numbers',
+      viz: 'loss',
+      props: {},
+      caption: 'One prediction, three terms, one total.',
+      body: `<p>Take a single prediction that overlaps the truth with IoU 0.34, predicts objectness 0.62 and puts 0.71 on the right class. That is a bad but not hopeless box, and the loss says exactly how bad.</p>
+        <p>Notice the shape of each term. The box term is <code>5 * (1 - IoU)</code>, so it is linear in overlap. The other two are squared errors, so a small miss costs almost nothing and a large one costs a lot. Those curves are choices, not laws: later versions use CIoU for the box term and binary cross-entropy for the other two.</p>`,
+      worked: {
+        title: 'One prediction, worked through',
+        lines: [
+          'IoU 0.34   obj 0.62   p(class) 0.71',
+          '',
+          'box       5 * (1 - 0.34)      = 3.30',
+          'objectness (1 - 0.62)^2       = 0.144',
+          'class      (1 - 0.71)^2       = 0.084',
+          'total     3.30 + 0.144 + 0.084 = 3.53',
+          '',
+          'after one good step: IoU 0.71 -> box 1.45',
+        ],
+      },
+      exercise: {
+        q: `<p>The same prediction but with IoU 0.9 instead of 0.34. What is the total, and which term now dominates?</p>`,
+        a: `<p>Box becomes <code>5 * 0.1 = 0.5</code>, so the total is <code>0.5 + 0.144 + 0.084 = 0.73</code>. The box term still dominates, but only just: once localisation is good, the objectness and class errors become the useful signal, which is exactly the behaviour you want from a loss. A term that keeps dominating after it is solved starves the others.</p>`,
+      },
+    },
+    {
+      title: 'What breaks: the model that predicts nothing',
+      viz: 'grid',
+      props: { s: 7 },
+      caption: 'Background is 99% of every image.',
+      body: `<p>Most cells contain nothing. If every cell contributes equally to the loss, "predict background everywhere" is a very good strategy: it gets 99% of the cells right and learns nothing useful.</p>
+        <p>Every detector has a mechanism against this. YOLOv1 gave the confidence term a different weight for cells that contain an object. RetinaNet used focal loss to down-weight easy negatives. Modern YOLO uses the assigner to only train the top candidates per object.</p>`,
+      warn: {
+        label: 'What breaks',
+        body: `<p>The tell-tale log: objectness loss falls smoothly to near zero within a few epochs while box loss never moves. The model has learned "nothing here" and stopped. Do not lower the learning rate. Check that the labels actually loaded (print one batch's targets), and that the class count in your YAML matches the labels.</p>`,
+      },
+    },
+    {
+      title: 'Why IoU is a poor loss on its own',
+      viz: 'iou',
+      props: {},
+      caption: 'No overlap means no gradient.',
+      body: `<p>IoU is a fine metric and a bad loss on its own. If two boxes do not overlap at all, IoU is zero, and zero is flat: there is no direction in which to move the box to make it better. A prediction that is a mile off and one that is a pixel off get the same loss.</p>
+        <p>Generalised IoU fixes it by adding the smallest enclosing box, so a non-overlapping prediction still gets a gradient pointing it toward the truth. CIoU adds aspect ratio. That is why the modern box loss is a small essay in geometry rather than one subtraction.</p>`,
+      warn: {
+        label: 'What breaks',
+        body: `<p>A model that trains with a flat box loss and never improves localisation is often a plain-IoU loss with a bad initialisation: most predictions start with no overlap, so most of the gradient is zero. Initialise boxes near the dataset mean size, or use a GIoU-style loss, and the curve starts moving.</p>`,
       },
     },
   ],

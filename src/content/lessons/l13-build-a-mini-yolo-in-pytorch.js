@@ -3,7 +3,7 @@ export default {
   phase: 4,
   title: 'Build a mini-YOLO in PyTorch',
   summary: 'A working single-scale detector in about 150 lines.',
-  minutes: 14,
+  minutes: 18,
   steps: [
     {
       title: 'The plan',
@@ -119,6 +119,30 @@ for epoch in range(50):
       caption: 'From toy to production is a series of upgrades.',
       body: `<p>Add a second head at a finer resolution and you have multi-scale. Replace squared error with IoU loss and boxes get tighter. Add class scores and you have real detection. Swap the backbone for a pretrained one and accuracy jumps.</p>
         <p>Each of those is one of the lessons you just read, applied to a model you wrote. That is the point of building it once by hand.</p>`,
+    },
+    {
+      title: 'What breaks in a from-scratch detector',
+      viz: 'loss',
+      props: {},
+      caption: 'The three failures everyone hits, in order.',
+      body: `<p>Building a mini-YOLO yourself teaches the failure modes faster than any tutorial. First, the loss goes to NaN: almost always a learning rate that is too high, or targets that are not normalised. Second, the loss falls but the boxes are all in the same place: the assignment is broken and every cell is being trained on the same target. Third, the model detects one class well and ignores the rest: the dataset is imbalanced and the loss is averaging over background.</p>
+        <p>Each of these is a five-minute fix once you know to look for it, and a week of confusion if you do not.</p>`,
+      warn: {
+        label: 'What breaks',
+        body: `<p>If your mini model predicts identical boxes for every image, print the decoded output before the loss. If the numbers are identical across images, the network is not seeing the input at all: check that the tensor you feed is <code>N, C, H, W</code> and that you did not flatten the batch dimension by accident.</p>`,
+      },
+    },
+    {
+      title: 'Where to go from here',
+      viz: 'architecture',
+      props: { selected: 'head5' },
+      caption: 'You now know enough to read the papers.',
+      body: `<p>From here the useful next steps are: train a real detector on your own data, read one paper per generation with the source open beside you, and measure everything on your own images rather than trusting a benchmark.</p>
+        <p>The ideas in this course are stable: grid, boxes, confidence, assignment, loss, NMS, mAP. The implementations change every year. If you can hold the ideas, each new version is a diff, not a new field.</p>`,
+      exercise: {
+        q: `<p>Someone tells you a new detector gets 3 points more mAP than the one you use. What three questions do you ask before switching?</p>`,
+        a: `<p>Which mAP, 0.5 or 0.5:0.95, and on which dataset. What it costs at inference: latency, memory, and whether it still needs NMS. And how it behaves on your data, because a benchmark win on COCO says little about a fixed camera and ten classes. If the answers are good, the switch is a two-hour experiment, not a decision.</p>`,
+      },
     },
   ],
 };

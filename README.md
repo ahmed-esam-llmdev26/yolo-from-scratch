@@ -10,21 +10,31 @@ Most YOLO material starts at the architecture and ends at `model.train()`. This 
 
 ## The course
 
-| # | Lesson | What you walk away with | Min |
-|---|--------|------------------------|-----|
-| 1 | What object detection actually is | classification vs detection vs segmentation | 7 |
-| 2 | Pixels, channels and convolutions | what the network sees, and how filters build features | 9 |
-| 3 | From sliding windows to one forward pass | why one-shot detection exists | 6 |
-| 4 | The grid: divide and conquer | cell responsibility and the output tensor | 8 |
-| 5 | Anatomy of a prediction | cx, cy, w, h, confidence, classes | 8 |
-| 6 | IoU and NMS | overlap, thresholds, duplicate removal | 9 |
-| 7 | Anchors and multiple scales | priors, k-means anchors, anchor-free heads | 9 |
-| 8 | The loss: how YOLO learns | box, objectness, class, label assignment | 8 |
-| 9 | Training in practice | data, augmentation, splits, curves | 9 |
-| 10 | Precision, recall and mAP | the three numbers every paper reports | 9 |
-| 11 | The YOLO family tree | v1 → v2 → v3 → v4 → v5 → v8 → v11 → YOLO26 | 8 |
-| 12 | Train your own detector | labels, `yolo train`, export | 10 |
-| 13 | Build a mini-YOLO in PyTorch | a working single-scale detector, ~150 lines | 14 |
+| # | Lesson | What you walk away with | Steps | Min |
+|---|--------|------------------------|-------|-----|
+| 1 | What object detection actually is | classification vs detection vs segmentation | 9 | 12 |
+| 2 | Pixels, channels and convolutions | what the network sees, and how filters build features | 8 | 13 |
+| 3 | From sliding windows to one forward pass | why one-shot detection exists, and what it costs | 8 | 13 |
+| 4 | The grid: divide and conquer | cell responsibility and the output tensor | 8 | 13 |
+| 5 | Anatomy of a prediction | cx, cy, w, h, confidence, classes | 8 | 14 |
+| 6 | IoU and NMS | overlap, thresholds, duplicate removal | 8 | 13 |
+| 7 | Anchors and multiple scales | priors, k-means anchors, anchor-free heads | 8 | 14 |
+| 8 | The loss: how YOLO learns | box, objectness, class, label assignment | 8 | 15 |
+| 9 | Training in practice | data, augmentation, splits, curves | 8 | 15 |
+| 10 | Precision, recall and mAP | the three numbers every paper reports | 8 | 15 |
+| 11 | The YOLO family tree | v1 → v2 → v3 → v4 → v5 → v8 → v11 → YOLO26 | 8 | 14 |
+| 12 | Train your own detector | labels, `yolo train`, export | 8 | 14 |
+| 13 | Build a mini-YOLO in PyTorch | a working single-scale detector, ~150 lines | 9 | 18 |
+
+105 steps in total. Every lesson follows the same rhythm: a step you can play with, a worked example with the actual arithmetic, a "what breaks" note from real failure modes, and a question you answer before moving on.
+
+## What a step looks like
+
+Three blocks repeat across the course, because they are the three things that make an explanation stick.
+
+- **Worked numbers.** Not "IoU measures overlap" but two real boxes, the intersection area, the union, and the ratio. Every lesson has at least one, and the arithmetic is checked.
+- **What breaks.** The failure you will actually hit: anchors that do not fit your data, a validation split that leaks, class indices off by one, a loss that goes to NaN in ten steps. Written from the failure backwards.
+- **Check yourself.** One question per lesson with a hidden answer, so you find out whether you understood it before the next lesson assumes you did.
 
 ## The interactive parts
 
@@ -51,7 +61,7 @@ npm run dev      # http://localhost:5173
 npm run build    # static site in dist/
 ```
 
-There is no backend and no tracking. The build is about 106 KB of JavaScript (38 KB gzipped) plus 19 KB of CSS, with the two fonts self-hosted.
+There is no backend and no tracking. The build is about 171 KB of JavaScript (60 KB gzipped) plus 19 KB of CSS, with the two fonts self-hosted. Every diagram is SVG generated in code, so the page stays sharp on a phone and there is no canvas or WebGL context to lose.
 
 ## How it is built
 

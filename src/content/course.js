@@ -41,6 +41,14 @@ export function totalMinutes() {
   return lessons.reduce((sum, lesson) => sum + (lesson.minutes || 0), 0);
 }
 
+export function labCount() {
+  const kinds = new Set();
+  for (const lesson of lessons) {
+    for (const step of lesson.steps) if (step.viz) kinds.add(step.viz);
+  }
+  return kinds.size;
+}
+
 export function getLesson(number) {
   return lessons.find((lesson) => lesson.number === number) || null;
 }

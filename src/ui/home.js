@@ -1,5 +1,5 @@
 import { h } from './dom.js';
-import { lessons, phases, totalMinutes } from '../content/course.js';
+import { lessons, phases, totalMinutes, labCount } from '../content/course.js';
 import { progress } from './store.js';
 
 export function renderHome(main) {
@@ -24,7 +24,7 @@ export function renderHome(main) {
       'div',
       { class: 'hero-stats' },
       h('span', {}, h('b', {}, String(lessons.length)), ' lessons'),
-      h('span', {}, h('b', {}, '11'), ' interactive labs'),
+      h('span', {}, h('b', {}, String(labCount())), ' interactive labs'),
       h('span', {}, h('b', {}, String(done)), ' finished'),
       h('span', {}, 'No math degree required, only curiosity')
     )

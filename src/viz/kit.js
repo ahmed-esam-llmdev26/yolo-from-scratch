@@ -18,9 +18,13 @@ export const C = {
 export const W = 1000;
 export const H = 620;
 
-export function root(extraClass = '') {
+export function isPhone() {
+  return typeof window !== 'undefined' && window.matchMedia('(max-width: 760px)').matches;
+}
+
+export function root(extraClass = '', { w = W, h = H } = {}) {
   return s('svg', {
-    viewBox: `0 0 ${W} ${H}`,
+    viewBox: `0 0 ${w} ${h}`,
     preserveAspectRatio: 'xMidYMid meet',
     class: `viz-svg ${extraClass}`.trim(),
     role: 'img',
@@ -118,8 +122,11 @@ export function gridLines(x, y, w, h, cols, rows, { stroke = C.line, opacity = 0
 export function vizFrame(...children) {
   const canvas = document.createElement('div');
   canvas.className = 'viz-canvas';
-  const svg = root();
-  for (const child of children.flat()) if (child) svg.append(child);
+  const opts = children.find((c) => c && typeof c === 'object' && 'w' in c) || {};
+  const drawing = children.filter((c) => !(c && typeof c === 'object' && 'w' in c));
+  const svg = root('', opts);
+  if (opts.w && opts.h) canvas.style.aspectRatio = `${opts.w} / ${opts.h}`;
+  for (const child of drawing.flat()) if (child) svg.append(child);
   canvas.append(svg);
   const wrap = document.createElement('div');
   wrap.className = 'viz';

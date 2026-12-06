@@ -1,4 +1,4 @@
-import { vizFrame, controlsBar, group, text, rect, line, C } from './kit.js';
+import { vizFrame, controlsBar, group, text, rect, line, C, isPhone } from './kit.js';
 import { segmented } from '../ui/dom.js';
 import { slider, readout } from '../ui/dom.js';
 
@@ -51,17 +51,69 @@ function stageLabel(x, y, kicker, title, anchor = 'start') {
 }
 
 export default function convolution(props = {}) {
-  const { wrap, svg } = vizFrame();
+  const phone = isPhone();
+  const { wrap, svg } = vizFrame(phone ? { w: 360, h: 270 } : {});
   let kernelName = props.kernel || 'vertical';
   let pos = props.pos ?? 24;
 
   const info = readout([['cell', '—'], ['sum', '—'], ['products', '—']]);
+
+  function renderPhone(kernel, row, col) {
+    // a phone plate is short: the patch and the map side by side, the kernel
+    // and its result underneath, and only the selected cell carries a number
+    const cell = 15;
+    const inX = 8;
+    const inY = 22;
+    svg.append(text(inX, 14, 'INPUT 9 x 9', { size: 10, fill: C.faint, letter: '0.1em' }));
+    for (let r = 0; r < IN; r += 1) {
+      for (let c = 0; c < IN; c += 1) {
+        svg.append(rect(inX + c * cell, inY + r * cell, cell - 1, cell - 1, { fill: cellFill(PATCH[r][c]) }));
+      }
+    }
+    svg.append(rect(inX + col * cell - 2, inY + row * cell - 2, cell * 3 + 3, cell * 3 + 3, { stroke: C.accent, sw: 2.5, rx: 3 }));
+
+    const oX = 218;
+    const oY = 22;
+    const oCell = 19;
+    svg.append(text(oX, 14, 'FEATURE MAP 7 x 7', { size: 10, fill: C.faint, letter: '0.1em' }));
+    for (let r = 0; r < OUT; r += 1) {
+      for (let c = 0; c < OUT; c += 1) {
+        const v = convolve(kernel, r, c);
+        const here = r === row && c === col;
+        svg.append(rect(oX + c * oCell, oY + r * oCell, oCell - 1, oCell - 1, { fill: mapFill(v) }));
+        if (here) {
+          svg.append(rect(oX + c * oCell - 2, oY + r * oCell - 2, oCell + 3, oCell + 3, { stroke: C.text, sw: 2 }));
+          svg.append(text(oX + c * oCell + oCell / 2, oY + r * oCell + oCell / 2 + 5, v.toFixed(1), { size: 12, anchor: 'middle', mono: true, fill: 'var(--bg)', weight: 600 }));
+        }
+      }
+    }
+
+    const kY = 186;
+    svg.append(text(8, kY - 10, `KERNEL, ${KERNELS[kernelName].name.toUpperCase()}`, { size: 10, fill: C.faint, letter: '0.1em' }));
+    for (let r = 0; r < 3; r += 1) {
+      for (let c = 0; c < 3; c += 1) {
+        const v = kernel[r][c];
+        svg.append(rect(8 + c * 27, kY + r * 27, 26, 26, { fill: v === 0 ? 'var(--surface-2)' : v > 0 ? 'rgba(198,242,78,.18)' : 'rgba(255,107,107,.18)', stroke: C.line, sw: 1, rx: 2 }));
+        svg.append(text(8 + c * 27 + 13, kY + r * 27 + 18, String(Number(v.toFixed(2))), { size: 12, anchor: 'middle', mono: true, fill: C.text }));
+      }
+    }
+    let sum = 0;
+    for (let r = 0; r < 3; r += 1) for (let c = 0; c < 3; c += 1) sum += PATCH[row + r][col + c] * kernel[r][c];
+    svg.append(text(106, kY + 50, '=', { size: 20, anchor: 'middle', fill: C.dim }));
+    svg.append(rect(130, kY + 18, 104, 56, { fill: mapFill(sum), stroke: C.line, rx: 8 }));
+    svg.append(text(182, kY + 55, sum.toFixed(2), { size: 24, anchor: 'middle', mono: true, weight: 600, fill: Math.abs(sum) > 0.5 ? 'var(--bg)' : C.text }));
+  }
 
   function render() {
     const kernel = KERNELS[kernelName].m;
     const row = Math.floor(pos / OUT);
     const col = pos % OUT;
     svg.innerHTML = '';
+    if (phone) {
+      renderPhone(kernel, row, col);
+      updateInfo(kernel, row, col);
+      return;
+    }
 
     // ---------- input 9 x 9 ----------
     const inX = 20;
@@ -132,11 +184,23 @@ export default function convolution(props = {}) {
     svg.append(text(inX, 560, `cell (${row + 1}, ${col + 1}) of the map, worked out`, { size: 17, fill: C.faint, letter: '0.05em' }));
     svg.append(text(inX, 594, `${terms.join(' + ')} = ${sum.toFixed(2)}`, { size: 22, mono: true, fill: C.text }));
 
+    updateInfo(kernel, row, col);
+  }
+
+  function updateInfo(kernel, row, col) {
+    let sum = 0;
+    let products = 0;
+    for (let r = 0; r < 3; r += 1) {
+      for (let c = 0; c < 3; c += 1) {
+        sum += PATCH[row + r][col + c] * kernel[r][c];
+        if (kernel[r][c] !== 0) products += 1;
+      }
+    }
     info.innerHTML = '';
     for (const [label, value] of [
       ['cell', `${row + 1},${col + 1}`],
       ['sum', sum.toFixed(2)],
-      ['products', String(terms.length)],
+      ['products', String(products)],
     ]) {
       const span = document.createElement('span');
       span.innerHTML = `${label} <b>${value}</b>`;

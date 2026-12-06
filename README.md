@@ -31,6 +31,7 @@ Most YOLO material starts at the architecture and ends at `model.train()`. This 
 - **Task switcher** — the same scene as classification, detection and segmentation
 - **Pixel inspector** — read RGB values under your cursor, split the channels
 - **Convolution explorer** — pick a kernel, drag the window, watch the feature map build
+- **Sliding-window explorer** — a classifier scanning the image window by window, with the count that makes the case for one pass
 - **Grid slider** — change the grid size and see which cell owns which object
 - **Box encoder** — sliders for centre, size and confidence, with the live vector
 - **IoU calculator** — two draggable boxes and a live overlap score

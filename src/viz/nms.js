@@ -68,6 +68,32 @@ export default function nms(props = {}) {
     svg.innerHTML = '';
     svg.append(streetScene({ dim: 0.4 }));
 
+    // Labels are placed on the first free slot around their box, so a phone
+    // never shows two confidence chips stacked on top of each other.
+    const placed = [];
+    const hits = (r) => placed.some((p) => r.x < p.x + p.w && r.x + r.w > p.x && r.y < p.y + p.h && r.y + r.h > p.y);
+    const chipWidth = (str) => str.length * 18 * 0.58 + 14;
+    const placeChip = (box, str) => {
+      const w = chipWidth(str);
+      const candidates = [
+        { x: box[0], y: box[1] - 27 },
+        { x: box[0], y: box[1] + box[3] + 5 },
+        { x: box[0], y: box[1] - 54 },
+        { x: box[0] + box[2] - w, y: box[1] - 27 },
+        { x: box[0] + box[2] - w, y: box[1] + box[3] + 5 },
+      ];
+      for (const c of candidates) {
+        const r = { x: c.x, y: c.y, w, h: 24 };
+        if (!hits(r)) {
+          placed.push(r);
+          return r;
+        }
+      }
+      return null;
+    };
+    const drawChip = (r, str, color) =>
+      group({}, rect(r.x, r.y, r.w, 24, { fill: color, rx: 4, opacity: 0.94 }), text(r.x + 7, r.y + 17.5, str, { size: 18, fill: 'var(--bg)', weight: 600, mono: true }));
+
     const statusOf = (index) => {
       if (!state) return 'pending';
       if (state.current && state.current.index === index) return 'current';
@@ -95,16 +121,15 @@ export default function nms(props = {}) {
           text(box[0] + box[2] / 2, box[1] + box[3] / 2 + 8, '✕', { size: 34, anchor: 'middle', fill: C.red, opacity: 0.8 })
         );
       } else if (status === 'kept' || status === 'current') {
-        wrapGroup(bbox(box, { color: status === 'current' ? C.text : color, sw: status === 'current' ? 4 : 3, label: `${detection.cls} ${detection.score.toFixed(2)}` }));
+        wrapGroup(bbox(box, { color: status === 'current' ? C.text : color, sw: status === 'current' ? 4 : 3 }));
+        const str = `${detection.cls} ${detection.score.toFixed(2)}`;
+        const slot = placeChip(box, str);
+        if (slot) wrapGroup(drawChip(slot, str, status === 'current' ? C.text : color));
       } else {
         wrapGroup(bbox(box, { color: C.faint, opacity: 0.45, sw: 1.5 }));
-        wrapGroup(
-          text(box[0] + box[2] + 8, box[1] + 18, detection.score.toFixed(2), {
-            size: 15,
-            mono: true,
-            fill: C.faint,
-          })
-        );
+        const str = detection.score.toFixed(2);
+        const slot = placeChip([box[0] + box[2] - chipWidth(str), box[1] - 27, 0, 0], str);
+        if (slot) wrapGroup(text(slot.x + 2, slot.y + 18, str, { size: 15, mono: true, fill: C.faint }));
       }
     }
 

@@ -102,14 +102,14 @@ export default function nms(props = {}) {
       return 'pending';
     };
 
-    for (const detection of DETECTIONS) {
-      const status = statusOf(detection.index);
+    DETECTIONS.forEach((detection, index) => {
+      const status = statusOf(index);
       const [x, y, w, h] = detection.box;
       const box = [IMAGE.x + x, IMAGE.y + y, w, h];
       const color = COLORS[detection.cls];
       const motion = [];
-      if (state && state.lastPick === detection.index) motion.push('is-picked');
-      if (state && state.lastKilled && state.lastKilled.has(detection.index)) motion.push('is-killed');
+      if (state && state.lastPick === index) motion.push('is-picked');
+      if (state && state.lastKilled && state.lastKilled.has(index)) motion.push('is-killed');
       const wrapGroup = (node) => {
         const g = group({ class: ['nms-item', ...motion].join(' ') });
         g.append(node);
@@ -129,13 +129,13 @@ export default function nms(props = {}) {
         wrapGroup(bbox(box, { color: C.faint, opacity: 0.45, sw: 1.5 }));
         const str = detection.score.toFixed(2);
         const slot = placeChip([box[0] + box[2] - chipWidth(str), box[1] - 27, 0, 0], str);
-        if (slot) wrapGroup(text(slot.x + 2, slot.y + 18, str, { size: 15, mono: true, fill: C.faint }));
+        if (slot) wrapGroup(text(slot.x + 2, slot.y + 18, str, { size: 18, mono: true, fill: C.faint }));
       }
-    }
+    });
 
     svg.append(
       text(IMAGE.x + IMAGE.w / 2, IMAGE.y + IMAGE.h + 46, state ? state.log : '', {
-        size: 18,
+        size: 21,
         anchor: 'middle',
         fill: C.faint,
       })

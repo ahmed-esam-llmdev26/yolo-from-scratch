@@ -59,6 +59,8 @@ export default function nms(props = {}) {
     state.log = killed.length
       ? `keep ${pick.cls} ${pick.score.toFixed(2)}; suppress ${killed.length} duplicate${killed.length > 1 ? 's' : ''} (IoU ${killed.map((k) => k.toFixed(2)).join(', ')})`
       : `keep ${pick.cls} ${pick.score.toFixed(2)}; nothing to suppress`;
+    state.lastPick = pick.index;
+    state.lastKilled = new Set(state.suppressed.slice(-killed.length).map((k) => k.index));
     render();
   }
 
@@ -79,19 +81,24 @@ export default function nms(props = {}) {
       const [x, y, w, h] = detection.box;
       const box = [IMAGE.x + x, IMAGE.y + y, w, h];
       const color = COLORS[detection.cls];
+      const motion = [];
+      if (state && state.lastPick === detection.index) motion.push('is-picked');
+      if (state && state.lastKilled && state.lastKilled.has(detection.index)) motion.push('is-killed');
+      const wrapGroup = (node) => {
+        const g = group({ class: ['nms-item', ...motion].join(' ') });
+        g.append(node);
+        svg.append(g);
+      };
       if (status === 'suppressed') {
-        svg.append(bbox(box, { color: C.red, dash: '8 6', opacity: 0.45, sw: 2 }));
-        svg.append(
-          group(
-            {},
-            text(box[0] + box[2] / 2, box[1] + box[3] / 2 + 8, '✕', { size: 34, anchor: 'middle', fill: C.red, opacity: 0.8 })
-          )
+        wrapGroup(bbox(box, { color: C.red, dash: '8 6', opacity: 0.45, sw: 2 }));
+        wrapGroup(
+          text(box[0] + box[2] / 2, box[1] + box[3] / 2 + 8, '✕', { size: 34, anchor: 'middle', fill: C.red, opacity: 0.8 })
         );
       } else if (status === 'kept' || status === 'current') {
-        svg.append(bbox(box, { color: status === 'current' ? C.text : color, sw: status === 'current' ? 4 : 3, label: `${detection.cls} ${detection.score.toFixed(2)}` }));
+        wrapGroup(bbox(box, { color: status === 'current' ? C.text : color, sw: status === 'current' ? 4 : 3, label: `${detection.cls} ${detection.score.toFixed(2)}` }));
       } else {
-        svg.append(bbox(box, { color: C.faint, opacity: 0.45, sw: 1.5 }));
-        svg.append(
+        wrapGroup(bbox(box, { color: C.faint, opacity: 0.45, sw: 1.5 }));
+        wrapGroup(
           text(box[0] + box[2] + 8, box[1] + 18, detection.score.toFixed(2), {
             size: 15,
             mono: true,

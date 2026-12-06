@@ -117,6 +117,8 @@ export class LessonView {
   setStep(index, { scroll = true } = {}) {
     const step = this.lesson.steps[index];
     if (!step) return;
+    const previous = this.stepIndex;
+    const direction = index >= previous ? 'next' : 'prev';
     this.stepIndex = index;
     progress.completeStep(this.lesson.number, index);
 
@@ -139,11 +141,11 @@ export class LessonView {
     clear(this.panelScroll);
     this.panelScroll.append(
       h(
-        'p',
-        { class: 'step-eyebrow' },
-        `Lesson ${this.lesson.number}`,
-        h('span', { class: 'dot' }),
-        `Step ${index + 1} of ${this.lesson.steps.length}`
+        'div',
+        { class: 'step-tags' },
+        h('span', { class: 'tag' }, `Lesson ${String(this.lesson.number).padStart(2, '0')}`),
+        h('span', { class: 'tag is-quiet' }, `Step ${index + 1} / ${this.lesson.steps.length}`),
+        h('span', { class: `tag is-type ${step.viz ? 'is-lab' : ''}` }, step.viz ? 'Lab' : 'Concept')
       ),
       h('h1', { class: 'step-title' }, step.title),
       h('div', { class: 'step-body', html: step.body })
@@ -172,6 +174,16 @@ export class LessonView {
 
     if (scroll) {
       this.panelScroll.scrollTop = 0;
+    }
+
+    // directional entrance: the eye follows the direction of travel
+    for (const [el, cls] of [
+      [this.stageFrame, `enter-${direction}`],
+      [this.panelScroll, `enter-${direction}`],
+    ]) {
+      el.classList.remove('enter-next', 'enter-prev');
+      void el.offsetWidth;
+      el.classList.add(cls);
     }
     document.title = `${step.title} · YOLO from Scratch`;
   }

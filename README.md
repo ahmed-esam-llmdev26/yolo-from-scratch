@@ -1,8 +1,8 @@
 # YOLO from Scratch
 
-An interactive course that explains how YOLO detects objects, one step at a time. Thirteen lessons, twelve things to play with, no login and no framework.
+An interactive course that explains how YOLO detects objects, one step at a time. Thirteen lessons, fourteen things to play with, no login and no framework.
 
-**[Open the course →](https://yolo-from-scratch.vercel.app)** *(link goes live with the first deploy)*
+**[Open the course →](https://yolo-from-scratch.pages.dev)**
 
 ![The course, lesson 6](docs/screenshots/lesson-06-nms.png)
 
@@ -80,11 +80,14 @@ A lesson is data: a list of steps, each with text, a visualization name and prop
 
 ## Deploy
 
-Static output, so anything works:
+It is live at [yolo-from-scratch.pages.dev](https://yolo-from-scratch.pages.dev) on Cloudflare Pages (direct upload, `dist/` as the output).
 
+The build is fully static, so anywhere works:
+
+- **Cloudflare Pages** — direct upload of `dist/`, or build command `npm run build` with `dist` as the output directory
 - **Vercel** — import the repo, framework preset Vite, no configuration
 - **GitHub Pages** — `npm run build`, publish `dist/` (the router uses hashes, so no rewrite rules are needed)
-- **Netlify / Cloudflare Pages** — build command `npm run build`, output `dist`
+- **Netlify** — build command `npm run build`, publish `dist`
 
 ## Sources
 

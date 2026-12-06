@@ -155,6 +155,51 @@ export class LessonView {
         h('div', { class: 'callout' }, h('span', { class: 'callout-label' }, 'Try it'), step.try)
       );
     }
+    if (step.warn) {
+      this.panelScroll.append(
+        h(
+          'div',
+          { class: 'callout is-warn' },
+          h('span', { class: 'callout-label' }, step.warn.label || 'What breaks'),
+          h('div', { class: 'callout-body', html: step.warn.body })
+        )
+      );
+    }
+    if (step.worked) {
+      this.panelScroll.append(
+        h(
+          'div',
+          { class: 'worked' },
+          h('span', { class: 'worked-label' }, step.worked.title || 'The numbers'),
+          h('pre', { class: 'worked-body' }, step.worked.lines.join('\n'))
+        )
+      );
+    }
+    if (step.exercise) {
+      const answer = h('div', { class: 'exercise-answer', html: step.exercise.a });
+      const toggle = h(
+        'button',
+        {
+          class: 'exercise-toggle',
+          type: 'button',
+          onclick: () => {
+            const open = answer.classList.toggle('is-open');
+            toggle.textContent = open ? 'Hide answer' : 'Show answer';
+          },
+        },
+        'Show answer'
+      );
+      this.panelScroll.append(
+        h(
+          'div',
+          { class: 'exercise' },
+          h('span', { class: 'worked-label' }, 'Check yourself'),
+          h('div', { class: 'exercise-q', html: step.exercise.q }),
+          toggle,
+          answer
+        )
+      );
+    }
     if (step.code) {
       this.panelScroll.append(codeBlock(step.code));
     }

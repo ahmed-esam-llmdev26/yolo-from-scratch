@@ -149,6 +149,73 @@
   margin-bottom: 5px;
 }
 
+.callout.is-warn {
+  border-color: color-mix(in srgb, #ff7a59 34%, var(--line));
+  background: color-mix(in srgb, #ff7a59 7%, var(--surface));
+}
+.callout.is-warn .callout-label { color: #ff8f70; }
+.callout-body p { margin: 0 0 8px; }
+.callout-body p:last-child { margin-bottom: 0; }
+
+/* worked numbers */
+.worked,
+.exercise {
+  margin: 18px 0 0;
+  padding: 14px 16px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--surface-2);
+  font-size: 14px;
+  color: var(--text);
+}
+.worked-label,
+.exercise .worked-label {
+  display: block;
+  font-size: 10.5px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--faint);
+  font-weight: 700;
+  margin-bottom: 8px;
+}
+.worked-body {
+  margin: 0;
+  font-family: var(--mono);
+  font-size: 12.5px;
+  line-height: 1.7;
+  color: var(--dim);
+  white-space: pre-wrap;
+  overflow-x: auto;
+}
+.exercise { background: color-mix(in srgb, var(--accent) 4%, var(--surface)); }
+.exercise-q { margin-bottom: 12px; }
+.exercise-q p { margin: 0 0 8px; }
+.exercise-q p:last-child { margin-bottom: 0; }
+.exercise-toggle {
+  appearance: none;
+  border: 1px solid color-mix(in srgb, var(--accent) 40%, var(--line));
+  background: color-mix(in srgb, var(--accent) 12%, transparent);
+  color: var(--text);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  padding: 7px 14px;
+  border-radius: 999px;
+  cursor: pointer;
+}
+.exercise-toggle:hover { background: color-mix(in srgb, var(--accent) 20%, transparent); }
+.exercise-answer {
+  display: none;
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 1px dashed var(--line);
+  color: var(--dim);
+}
+.exercise-answer.is-open { display: block; }
+.exercise-answer p { margin: 0 0 8px; }
+.exercise-answer p:last-child { margin-bottom: 0; }
+.exercise-answer code { color: var(--text); }
+
 /* code */
 .code-block {
   margin: 18px 0 0;

@@ -313,6 +313,8 @@
   .stage { order: 3; }
   .step-body { order: 4; padding: 18px 18px 0; }
   .callout,
+  .worked,
+  .exercise,
   .code-block { order: 5; margin: 14px 18px 0; }
   .stepnav { order: 6; }
   .lesson-shell { padding-bottom: calc(96px + env(safe-area-inset-bottom)); }

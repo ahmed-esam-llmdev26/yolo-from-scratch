@@ -24,7 +24,7 @@ const OPS = [
 
 export default function augment() {
   const phone = isPhone();
-  const { wrap, svg } = vizFrame(phone ? { w: 360, h: 268 } : { w: 1000, h: 470 });
+  const { wrap, svg } = vizFrame(phone ? { w: 360, h: 246 } : { w: 1000, h: 470 });
   const state = { flip: false, crop: 1, jitter: false, mosaic: false };
   const caption = document.createElement('div');
   caption.className = 'readout';
@@ -108,10 +108,7 @@ export default function augment() {
       if (!phone) svg.append(text(px, py - 14, 'THE TRAINING IMAGE AND ITS LABELS', { size: 16, fill: C.faint, letter: '0.1em' }));
     }
 
-    if (phone) {
-      const parts = activeParts();
-      svg.append(text(12, 254, parts.length ? parts.join(' + ') : 'original', { size: 11.5, mono: true, fill: C.accent }));
-    } else {
+    if (!phone) {
       // right column: the four operations and what each does to the label
       svg.append(text(608, 44, 'WHAT EACH ONE DOES', { size: 16, fill: C.faint, letter: '0.1em' }));
       OPS.forEach(([key, label, note], i) => {

@@ -17,7 +17,7 @@ export default {
     {
       title: 'cx and cy are offsets inside the cell',
       viz: 'encoding',
-      props: { box: { cx: 0.3, cy: 0.72 } },
+      props: { box: { cx: 0.255, cy: 0.779, w: 0.359, h: 0.264 } },
       caption: 'The centre is stored relative to the cell, not the image.',
       body: `<p>The centre is not stored in pixels. It is stored as two numbers between 0 and 1, relative to the responsible cell: <code>tx</code> is how far across the cell, <code>ty</code> how far down.</p>
         <p>This is deliberate. The network predicts a small offset inside a known cell, which is an easier thing to learn than an absolute coordinate, and it keeps the numbers in a stable range whatever the image size.</p>`,
@@ -25,7 +25,7 @@ export default {
     {
       title: 'w and h are relative to the image',
       viz: 'encoding',
-      props: { box: { cx: 0.5, cy: 0.5, w: 0.5, h: 0.4 } },
+      props: { box: { cx: 0.5, cy: 0.5, w: 0.5, h: 0.4, conf: 0.86 } },
       caption: 'Size is normalised, so the same model works at any resolution.',
       body: `<p>Width and height are fractions of the whole image. A box half the width of the frame has <code>w = 0.5</code>, whether the image is 640 pixels wide or 1920.</p>
         <p>Older versions predicted the size relative to an anchor box instead, and modern versions predict a distance from the cell to each side of the box. Different encodings, same four geometric facts.</p>`,

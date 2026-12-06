@@ -290,8 +290,20 @@
   }
   .stage-caption { display: none; }
 
-  .panel { border-left: 0; }
-  .panel-scroll { padding: 22px 18px 110px; overflow: visible; }
+  /* On a phone the reader should meet the step's name before its picture:
+     the step head sits above the sticky visual, the prose follows it. */
+  .lesson-shell { display: flex; flex-direction: column; }
+  .panel,
+  .panel-scroll { display: contents; }
+
+  .step-tags { order: 1; padding: 16px 18px 0; }
+  .step-title { order: 2; padding: 6px 18px 14px; }
+  .stage { order: 3; }
+  .step-body { order: 4; padding: 18px 18px 0; }
+  .callout,
+  .code-block { order: 5; margin: 14px 18px 0; }
+  .stepnav { order: 6; }
+  .lesson-shell { padding-bottom: calc(96px + env(safe-area-inset-bottom)); }
 
   .stepnav {
     position: fixed;

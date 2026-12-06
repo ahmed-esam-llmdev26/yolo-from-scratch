@@ -1,7 +1,7 @@
 import { h } from './dom.js';
 import { toggleTheme, themeIcon } from './theme.js';
 
-const MARK = `<svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="7" fill="none" stroke="currentColor" stroke-opacity=".25"/><g fill="none" stroke="var(--accent)" stroke-width="2.2" stroke-linecap="round"><path d="M8 8h4M8 8v4M24 8h-4M24 8v4M8 24h4M8 24v-4M24 24h-4M24 24v-4"/></g><rect x="12.5" y="13.5" width="7" height="5" rx="1" fill="var(--accent)"/></svg>`;
+const MARK = `<svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="none" stroke="currentColor" stroke-opacity=".22"/><g fill="none" stroke="var(--accent)" stroke-width="2.2" stroke-linecap="round"><path d="M8 8h4M8 8v4M24 8h-4M24 8v4M8 24h4M8 24v-4M24 24h-4M24 24v-4"/></g><rect x="12.5" y="13.5" width="7" height="5" rx="1" fill="var(--accent)"/></svg>`;
 
 export function renderTopbar(root) {
   const crumb = h('span', { class: 'crumb' });
@@ -28,6 +28,13 @@ export function renderTopbar(root) {
   );
   theme.innerHTML = themeIcon();
 
+  const nav = h(
+    'nav',
+    { class: 'topnav', 'aria-label': 'Main' },
+    h('a', { href: '#/', 'data-nav': 'course' }, 'Course'),
+    h('a', { href: '#/about', 'data-nav': 'about' }, 'About')
+  );
+
   const bar = h(
     'header',
     { class: 'topbar' },
@@ -38,10 +45,11 @@ export function renderTopbar(root) {
       h('span', { html: MARK }),
       h('span', { class: 'brand-name' }, 'YOLO ', h('em', {}, 'from scratch'))
     ),
+    h('span', { class: 'topbar-divider', 'aria-hidden': 'true' }),
+    nav,
     crumb,
     h('div', { class: 'topbar-spacer' }),
     progressLabel,
-    h('a', { class: 'btn btn-sm btn-ghost', href: '#/about' }, 'About'),
     theme
   );
 
@@ -52,6 +60,8 @@ export function renderTopbar(root) {
       crumb.textContent = crumbText;
       progressLabel.textContent = progress;
       menu.style.display = mode === 'lesson' ? '' : 'none';
+      nav.classList.toggle('is-lesson', mode === 'lesson');
+      crumb.classList.toggle('is-visible', mode === 'lesson' && Boolean(crumbText));
     },
   };
 }

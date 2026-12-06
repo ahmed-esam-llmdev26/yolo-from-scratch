@@ -42,6 +42,30 @@
   color: var(--text-dim);
 }
 
+.topbar-divider {
+  width: 1px;
+  height: 20px;
+  background: var(--line);
+  flex: none;
+}
+
+.topnav {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+}
+.topnav a {
+  padding: 7px 11px;
+  border-radius: 8px;
+  font-size: var(--fs-sm);
+  color: var(--text-dim);
+  text-decoration: none;
+  transition: color var(--dur-1), background var(--dur-1);
+}
+.topnav a:hover { color: var(--text); background: var(--surface-2); }
+.topnav a.is-active { color: var(--text); background: var(--surface-2); }
+.topnav.is-lesson { display: none; }
+
 .crumb {
   display: none;
   min-width: 0;
@@ -53,7 +77,7 @@
 }
 
 @media (min-width: 720px) {
-  .crumb { display: block; max-width: 46ch; }
+  .crumb.is-visible { display: block; max-width: 46ch; }
 }
 
 /* ---------- home ---------- */
@@ -290,9 +314,11 @@
   font-size: 12px;
   color: var(--text-dim);
 }
-@media (max-width: 620px) {
-  .topbar { gap: 10px; padding: 0 12px; }
-  .topbar .btn-ghost { display: none; }
+@media (max-width: 760px) {
+  .topbar { gap: 8px; padding: 0 12px; }
+  .topnav { display: none; }
+  .topbar-divider { display: none; }
   .brand-name em { display: none; }
   .brand-name { font-size: 14px; }
+  .brand-mark { width: 24px; height: 24px; }
 }

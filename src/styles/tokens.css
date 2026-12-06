@@ -46,7 +46,41 @@
   --panel-w: 430px;
   --outline-w: 274px;
 
+  /* type scale: one ratio, no ad-hoc sizes */
+  --fs-2xs: 11px;
+  --fs-xs: 12px;
+  --fs-sm: 13px;
+  --fs-base: 15px;
+  --fs-md: 16px;
+  --fs-lg: 18px;
+  --fs-xl: 22px;
+  --fs-2xl: 28px;
+  --fs-3xl: 36px;
+  --fs-4xl: clamp(34px, 4.4vw, 46px);
+  --fs-hero: clamp(40px, 5.1vw, 68px);
+
+  /* spacing scale: 4px base */
+  --s-1: 4px;
+  --s-2: 8px;
+  --s-3: 12px;
+  --s-4: 16px;
+  --s-5: 24px;
+  --s-6: 32px;
+  --s-7: 48px;
+  --s-8: 64px;
+  --s-9: 96px;
+
+  /* motion */
   --ease: cubic-bezier(0.22, 0.61, 0.36, 1);
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-spring: cubic-bezier(0.34, 1.4, 0.64, 1);
+  --dur-1: 120ms;
+  --dur-2: 220ms;
+  --dur-3: 420ms;
+  --dur-4: 760ms;
+
+  --shadow-3: 0 30px 80px -40px rgba(0, 0, 0, 0.95);
+  --ring: 0 0 0 2px var(--bg), 0 0 0 4px color-mix(in srgb, var(--accent) 60%, transparent);
 }
 
 [data-theme='light'] {
@@ -69,4 +103,5 @@
   --green: #1f8a4c;
   --violet: #6d4fc4;
   --shadow-2: 0 18px 40px -24px rgba(20, 30, 20, 0.35);
+  --shadow-3: 0 30px 70px -44px rgba(20, 30, 20, 0.45);
 }

@@ -1,4 +1,5 @@
 import { group, rect, circle, path, line, text, C, W, H } from './kit.js';
+import { s } from '../ui/dom.js';
 
 /** The one street scene the course keeps coming back to. Coordinates are the ground truth. */
 export const OBJECTS = [
@@ -24,6 +25,20 @@ export function streetScene({ dim = 0, showFrame = true } = {}) {
       <stop offset="1" stop-color="#1d2228"/>
     </linearGradient>
     <clipPath id="frameClip"><rect x="${x}" y="${y}" width="${w}" height="${h}" rx="14"/></clipPath>
+    <radialGradient id="sun" cx="0.72" cy="0.34" r="0.5">
+      <stop offset="0" stop-color="#ffcf8a" stop-opacity="0.55"/>
+      <stop offset="0.5" stop-color="#ffb469" stop-opacity="0.14"/>
+      <stop offset="1" stop-color="#ffb469" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="vignette" cx="0.5" cy="0.46" r="0.78">
+      <stop offset="0.55" stop-color="#000" stop-opacity="0"/>
+      <stop offset="1" stop-color="#000" stop-opacity="0.45"/>
+    </radialGradient>
+    <linearGradient id="haze" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#5d7183" stop-opacity="0"/>
+      <stop offset="1" stop-color="#5d7183" stop-opacity="0.22"/>
+    </linearGradient>
+    <filter id="soft" x="-40%" y="-40%" width="180%" height="180%"><feGaussianBlur stdDeviation="7"/></filter>
   `;
   g.append(defs);
 
@@ -31,6 +46,8 @@ export function streetScene({ dim = 0, showFrame = true } = {}) {
   const horizon = y + 260;
 
   inner.append(rect(x, y, w, horizon - y, { fill: 'url(#sky)' }));
+  // late light behind the skyline
+  inner.append(rect(x, y, w, horizon - y, { fill: 'url(#sun)' }));
   // skyline
   const buildings = [
     [60, 120, 110, 170], [180, 90, 80, 200], [270, 140, 130, 150], [410, 70, 100, 220],
@@ -45,6 +62,9 @@ export function streetScene({ dim = 0, showFrame = true } = {}) {
     }
   });
 
+  // atmospheric haze so the skyline sits behind the street
+  inner.append(rect(x, horizon - 150, w, 150, { fill: 'url(#haze)' }));
+
   // sidewalk + road
   inner.append(rect(x, horizon, w, 62, { fill: '#4a5461' }));
   inner.append(rect(x, horizon + 62, w, h - 260 - 62, { fill: 'url(#road)' }));
@@ -54,6 +74,15 @@ export function streetScene({ dim = 0, showFrame = true } = {}) {
   }
   // curb shadow
   inner.append(rect(x, horizon + 62, w, 8, { fill: '#12171c', opacity: 0.5 }));
+
+  // contact shadows: everything stands on the ground
+  const groundShadow = (gx, gy, rx, ry, opacity = 0.4) =>
+    inner.append(s('ellipse', { cx: gx, cy: gy, rx, ry, fill: '#05070a', opacity, filter: 'url(#soft)' }));
+  groundShadow(x + 275, y + 528, 170, 22, 0.5);
+  groundShadow(x + 645, y + 356, 44, 12, 0.45);
+  groundShadow(x + 815, y + 356, 58, 14, 0.4);
+  groundShadow(x + 808, y + 300, 62, 16, 0.4);
+  groundShadow(x + 508, y + 300, 26, 8, 0.35);
 
   // tree on the right
   inner.append(rect(x + 800, horizon - 40, 16, 110, { fill: '#3a2f26' }));
@@ -108,6 +137,11 @@ export function streetScene({ dim = 0, showFrame = true } = {}) {
   dog.append(rect(70, 62, 12, 16, { fill: '#a9703a', rx: 5 }));
   dog.append(path('M18 40 q-18 -8 -12 -22', { stroke: '#c98a4b', sw: 10 }));
   inner.append(dog);
+
+  // rim light along the roof of the car and the shoulders of the person
+  inner.append(path(`M${x + 152} ${y + 438} q 26 -44 84 -46 h 92 q 52 4 74 46`, { stroke: '#bfeeff', sw: 2, opacity: 0.5 }));
+
+  inner.append(rect(x, y, w, h, { fill: 'url(#vignette)' }));
 
   g.append(inner);
 

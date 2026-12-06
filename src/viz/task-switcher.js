@@ -27,17 +27,6 @@ export default function taskSwitcher(props = {}) {
     svg.innerHTML = '';
     svg.append(isoScene({ mode }));
 
-    if (mode === 'classify') {
-      const chip = group(
-        { transform: 'translate(40 40)' },
-        rect(0, 0, 262, 58, { fill: 'var(--surface)', opacity: 0.94, rx: 12, stroke: C.accent, sw: 2 }),
-        text(20, 38, 'street scene', { size: 22, weight: 600 }),
-        text(170, 38, '0.98', { size: 20, mono: true, fill: C.accent })
-      );
-      svg.append(chip);
-    }
-
-
     caption.innerHTML = '';
     const tag = document.createElement('span');
     tag.innerHTML = `<b>${MODES[mode].label}</b> &nbsp;${MODES[mode].blurb}`;

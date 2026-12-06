@@ -1,0 +1,70 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 560" width="900" height="560" font-family="Inter, system-ui, sans-serif">
+  <rect width="900" height="560" fill="#0b0e12"/>
+  <text x="40" y="52" fill="#e9edf2" font-size="22" font-weight="600">YOLO from Scratch — how the app is put together</text>
+  <text x="40" y="76" fill="#8b95a5" font-size="13">One static page, no backend. Data flows down; events flow back up through the router.</text>
+
+  <g fill="#141a22" stroke="#2a3341">
+    <rect x="40" y="110" width="200" height="86" rx="10"/>
+    <rect x="40" y="220" width="200" height="86" rx="10"/>
+    <rect x="40" y="330" width="200" height="86" rx="10"/>
+    <rect x="320" y="110" width="220" height="86" rx="10"/>
+    <rect x="320" y="220" width="220" height="86" rx="10"/>
+    <rect x="320" y="330" width="220" height="86" rx="10"/>
+    <rect x="620" y="110" width="240" height="86" rx="10"/>
+    <rect x="620" y="220" width="240" height="86" rx="10"/>
+    <rect x="620" y="330" width="240" height="86" rx="10"/>
+  </g>
+
+  <g fill="#c6f24e" font-size="12" font-weight="600" letter-spacing="1.2">
+    <text x="58" y="136">ENTRY</text>
+    <text x="58" y="246">STATE</text>
+    <text x="58" y="356">STYLE</text>
+    <text x="338" y="136">ROUTING</text>
+    <text x="338" y="246">CONTENT</text>
+    <text x="338" y="356">RENDERING</text>
+    <text x="638" y="136">VISUALS</text>
+    <text x="638" y="246">OUTPUT</text>
+    <text x="638" y="356">DEPLOY</text>
+  </g>
+
+  <g fill="#dbe3ec" font-size="14">
+    <text x="58" y="158">main.js</text>
+    <text x="58" y="178" fill="#8b95a5" font-size="12">boots theme, topbar, router</text>
+    <text x="58" y="268">ui/store.js</text>
+    <text x="58" y="288" fill="#8b95a5" font-size="12">progress in localStorage</text>
+    <text x="58" y="378">styles/*.css</text>
+    <text x="58" y="398" fill="#8b95a5" font-size="12">tokens, layout, components</text>
+
+    <text x="338" y="158">router.js</text>
+    <text x="338" y="178" fill="#8b95a5" font-size="12">#/lesson/6/4 → lesson view</text>
+    <text x="338" y="268">content/lessons/*.js</text>
+    <text x="338" y="288" fill="#8b95a5" font-size="12">13 lessons, 74 steps, data only</text>
+    <text x="338" y="378">ui/lesson.js</text>
+    <text x="338" y="398" fill="#8b95a5" font-size="12">outline, stage, panel, step nav</text>
+
+    <text x="638" y="158">viz/*.js</text>
+    <text x="638" y="178" fill="#8b95a5" font-size="12">12 SVG labs, one factory each</text>
+    <text x="638" y="268">vite build → dist/</text>
+    <text x="638" y="288" fill="#8b95a5" font-size="12">static html, css, js, fonts</text>
+    <text x="638" y="378">Vercel / Pages</text>
+    <text x="638" y="398" fill="#8b95a5" font-size="12">no server, no rewrite rules</text>
+  </g>
+
+  <g stroke="#3a4a2a" stroke-width="2" fill="none" marker-end="url(#arrow)">
+    <path d="M240 153 H316"/>
+    <path d="M240 263 H316"/>
+    <path d="M430 196 V216"/>
+    <path d="M540 263 H616"/>
+    <path d="M430 306 V326"/>
+    <path d="M540 373 H616"/>
+  </g>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M0 0 L10 5 L0 10 z" fill="#5c7a2e"/>
+    </marker>
+  </defs>
+
+  <text x="40" y="472" fill="#8b95a5" font-size="13">Adding a lesson: write content/lessons/l14-*.js, import it in content/course.js, done. No router or layout changes.</text>
+  <text x="40" y="496" fill="#8b95a5" font-size="13">Adding a lab: export a factory from viz/, register the name in viz/index.js, reference it from any step's viz field.</text>
+  <text x="40" y="528" fill="#5f6b7a" font-size="12">Built with vanilla JS modules, SVG and hand-written CSS on top of Vite.</text>
+</svg>

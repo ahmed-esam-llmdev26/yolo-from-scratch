@@ -4,6 +4,7 @@ import { slider, readout } from '../ui/dom.js';
 
 const IN = 9;
 const OUT = IN - 2;
+const CELL = 44;
 
 const KERNELS = {
   vertical: { name: 'vertical edge', m: [[-1, 0, 1], [-1, 0, 1], [-1, 0, 1]] },
@@ -12,36 +13,49 @@ const KERNELS = {
   sharpen: { name: 'sharpen', m: [[0, -1, 0], [-1, 5, -1], [0, -1, 0]] },
 };
 
-function inputValue(row, col) {
-  const cx = 4;
-  const cy = 4;
-  const d = Math.hypot(col - cx, row - cy);
-  return d < 2.6 ? 0.95 : 0.12;
-}
+/* A 9 x 9 patch of a photo: a soft diagonal edge, dark on the left, bright on
+   the right. Small enough to read every number, real enough that the kernels
+   behave the way they do on a photograph. */
+const PATCH = Array.from({ length: IN }, (_, r) =>
+  Array.from({ length: IN }, (_, c) => {
+    const edge = c - 3.6 - 0.35 * (r - 4);
+    const v = 1 / (1 + Math.exp(-1.9 * edge));
+    return 0.1 + 0.86 * v;
+  })
+);
 
 function convolve(kernel, row, col) {
   let sum = 0;
-  for (let r = 0; r < 3; r += 1) {
-    for (let c = 0; c < 3; c += 1) sum += inputValue(row + r, col + c) * kernel[r][c];
-  }
+  for (let r = 0; r < 3; r += 1) for (let c = 0; c < 3; c += 1) sum += PATCH[row + r][col + c] * kernel[r][c];
   return sum;
 }
 
-function valueColor(v) {
+function cellFill(v) {
+  const t = Math.max(0, Math.min(1, v));
+  return `color-mix(in srgb, var(--text) ${Math.round(8 + t * 74)}%, transparent)`;
+}
+
+function mapFill(v) {
   const clamped = Math.max(-1, Math.min(1, v));
-  if (clamped >= 0) {
-    const t = clamped;
-    return `rgba(198, 242, 78, ${0.12 + t * 0.8})`;
-  }
-  return `rgba(255, 107, 107, ${0.12 + Math.abs(clamped) * 0.8})`;
+  const t = Math.abs(clamped);
+  const base = clamped >= 0 ? '198, 242, 78' : '255, 107, 107';
+  return `rgba(${base}, ${0.1 + t * 0.82})`;
+}
+
+function stageLabel(x, y, kicker, title, anchor = 'start') {
+  return group(
+    {},
+    text(x, y, kicker, { size: 17, fill: C.faint, anchor, letter: '0.08em' }),
+    text(x, y + 26, title, { size: 22, fill: C.text, anchor, weight: 600 })
+  );
 }
 
 export default function convolution(props = {}) {
   const { wrap, svg } = vizFrame();
   let kernelName = props.kernel || 'vertical';
-  let pos = props.pos ?? 24; // 0..48 in row-major order over the 7x7 output
+  let pos = props.pos ?? 24;
 
-  const info = readout([['window', '—'], ['sum', '—']]);
+  const info = readout([['cell', '—'], ['sum', '—'], ['products', '—']]);
 
   function render() {
     const kernel = KERNELS[kernelName].m;
@@ -49,89 +63,85 @@ export default function convolution(props = {}) {
     const col = pos % OUT;
     svg.innerHTML = '';
 
-    // ---- input ----
-    const cell = 38;
-    const inX = 60;
-    const inY = 190;
-    svg.append(text(inX, inY - 22, '9 x 9 input', { size: 16, fill: C.faint, letter: '0.06em' }));
+    // ---------- input 9 x 9 ----------
+    const inX = 20;
+    const inY = 122;
+    const inCell = 44;
+    svg.append(stageLabel(inX, 72, 'STAGE 1', 'the patch, as numbers'));
     for (let r = 0; r < IN; r += 1) {
       for (let c = 0; c < IN; c += 1) {
-        const v = inputValue(r, c);
-        svg.append(rect(inX + c * cell, inY + r * cell, cell - 2, cell - 2, { fill: `rgba(200, 220, 240, ${0.08 + v * 0.75})` }));
+        svg.append(rect(inX + c * inCell, inY + r * inCell, inCell - 2, inCell - 2, { fill: cellFill(PATCH[r][c]) }));
       }
     }
-    svg.append(rect(inX + col * cell - 2, inY + row * cell - 2, cell * 3 + 2, cell * 3 + 2, { stroke: C.accent, sw: 3, rx: 3 }));
+    svg.append(rect(inX + col * inCell - 3, inY + row * inCell - 3, inCell * 3 + 4, inCell * 3 + 4, { stroke: C.accent, sw: 3, rx: 4 }));
 
-    // ---- kernel ----
-    const kx = 470;
-    const ky = 236;
-    const kcell = 46;
-    svg.append(text(kx + (kcell * 3) / 2, ky - 40, 'kernel', { size: 16, fill: C.faint, anchor: 'middle', letter: '0.06em' }));
-    svg.append(text(kx + (kcell * 3) / 2, ky - 18, KERNELS[kernelName].name, { size: 15, fill: C.accent, anchor: 'middle' }));
+    // ---------- middle: the kernel ----------
+    const mx = 452;
+    const kY = 122;
+    const kCell = 44;
+    svg.append(stageLabel(mx, 72, 'STAGE 2', 'the kernel'));
     for (let r = 0; r < 3; r += 1) {
       for (let c = 0; c < 3; c += 1) {
         const v = kernel[r][c];
-        svg.append(rect(kx + c * kcell, ky + r * kcell, kcell - 2, kcell - 2, { fill: v === 0 ? 'var(--surface-2)' : v > 0 ? 'rgba(198,242,78,.2)' : 'rgba(255,107,107,.2)', rx: 3 }));
-        svg.append(text(kx + c * kcell + kcell / 2, ky + r * kcell + kcell / 2 + 5, String(Number(v.toFixed(2))), { size: 14, anchor: 'middle', mono: true, fill: C.text }));
+        svg.append(rect(mx + c * kCell, kY + r * kCell, kCell - 2, kCell - 2, { fill: v === 0 ? 'var(--surface-2)' : v > 0 ? 'rgba(198,242,78,.18)' : 'rgba(255,107,107,.18)', stroke: C.line, sw: 1, rx: 3 }));
+        svg.append(text(mx + c * kCell + kCell / 2, kY + r * kCell + kCell / 2 + 6, String(Number(v.toFixed(2))), { size: 17, anchor: 'middle', mono: true, fill: C.text }));
       }
     }
 
-    // ---- output ----
-    const oX = 660;
-    const oY = 190;
+    let sum = 0;
+    for (let r = 0; r < 3; r += 1) for (let c = 0; c < 3; c += 1) sum += PATCH[row + r][col + c] * kernel[r][c];
+    svg.append(text(mx + kCell * 1.5, kY + kCell * 3 + 34, '=', { size: 26, anchor: 'middle', fill: C.dim }));
+    svg.append(rect(mx + 4, kY + kCell * 3 + 52, kCell * 3 - 8, 74, { fill: mapFill(sum), stroke: C.line, rx: 10 }));
+    svg.append(text(mx + kCell * 1.5, kY + kCell * 3 + 52 + 48, sum.toFixed(2), { size: 32, anchor: 'middle', mono: true, weight: 600, fill: Math.abs(sum) > 0.5 ? 'var(--bg)' : C.text }));
+
+    // ---------- output 7 x 7 ----------
+    const oX = 628;
+    const oY = 130;
     const oCell = 38;
-    svg.append(text(oX, oY - 22, '7 x 7 feature map', { size: 16, fill: C.faint, letter: '0.06em' }));
+    svg.append(stageLabel(oX, 72, 'STAGE 3', 'the feature map'));
     for (let r = 0; r < OUT; r += 1) {
       for (let c = 0; c < OUT; c += 1) {
         const v = convolve(kernel, r, c);
-        const isCurrent = r === row && c === col;
-        svg.append(rect(oX + c * oCell, oY + r * oCell, oCell - 2, oCell - 2, { fill: valueColor(v) }));
-        if (isCurrent) {
-          svg.append(rect(oX + c * oCell - 2, oY + r * oCell - 2, oCell + 2, oCell + 2, { stroke: C.text, sw: 2.5, rx: 3 }));
-        }
-        svg.append(
-          text(oX + c * oCell + oCell / 2, oY + r * oCell + oCell / 2 + 4, v.toFixed(1), {
-            size: 11,
-            anchor: 'middle',
-            mono: true,
-            fill: Math.abs(v) > 0.5 ? 'var(--bg)' : C.dim,
-          })
-        );
+        const here = r === row && c === col;
+        svg.append(rect(oX + c * oCell, oY + r * oCell, oCell - 2, oCell - 2, { fill: mapFill(v) }));
+        if (here) svg.append(rect(oX + c * oCell - 3, oY + r * oCell - 3, oCell + 4, oCell + 4, { stroke: C.text, sw: 2.5, rx: 4 }));
+        svg.append(text(oX + c * oCell + oCell / 2, oY + r * oCell + oCell / 2 + 5, v.toFixed(1), { size: 14, anchor: 'middle', mono: true, fill: Math.abs(v) > 0.55 ? 'var(--bg)' : C.dim }));
       }
     }
 
-    // arrows
-    svg.append(line(inX + IN * cell + 16, inY + 150, kx - 20, ky + 60, { stroke: C.faint, sw: 2, dash: '4 6' }));
-    svg.append(line(kx + 150, ky + 60, oX - 24, inY + 150, { stroke: C.faint, sw: 2, dash: '4 6' }));
+    // connector: the window in the patch, and the cell it produces
+    svg.append(line(mx + kCell * 3 + 4, kY + kCell * 1.5, oX - 12, oY + (row + 0.5) * oCell, { stroke: C.accent, sw: 2, dash: '5 7', opacity: 0.35 }));
 
-    // arithmetic for the selected window
-    let sum = 0;
+    // ---------- worked arithmetic ----------
     const terms = [];
     for (let r = 0; r < 3; r += 1) {
       for (let c = 0; c < 3; c += 1) {
-        const product = inputValue(row + r, col + c) * kernel[r][c];
-        sum += product;
-        if (kernel[r][c] !== 0) terms.push(product.toFixed(2));
+        const k = kernel[r][c];
+        if (k === 0) continue;
+        terms.push(`${PATCH[row + r][col + c].toFixed(2)}x${Number(k.toFixed(2))}`);
       }
     }
+    // legends
+    svg.append(text(980, 452, 'patch: dark 0.00 to bright 1.00', { size: 15, fill: C.faint, anchor: 'end' }));
+    for (let i = 0; i < 24; i += 1) {
+      svg.append(rect(680 + i * 12.5, 462, 13, 8, { fill: `rgba(255,255,255,${(i / 23).toFixed(2)})` }));
+    }
+    svg.append(text(980, 500, 'map: green positive, red negative', { size: 15, fill: C.faint, anchor: 'end' }));
+    svg.append(text(980, 528, 'the window slides one cell at a time', { size: 15, fill: C.faint, anchor: 'end' }));
+
+    svg.append(text(inX, 560, `cell (${row + 1}, ${col + 1}) of the map, worked out`, { size: 17, fill: C.faint, letter: '0.05em' }));
+    svg.append(text(inX, 594, `${terms.join(' + ')} = ${sum.toFixed(2)}`, { size: 22, mono: true, fill: C.text }));
+
     info.innerHTML = '';
-    info.append(
-      (() => {
-        const span = document.createElement('span');
-        span.innerHTML = `cell <b>(${row}, ${col})</b>`;
-        return span;
-      })(),
-      (() => {
-        const span = document.createElement('span');
-        span.innerHTML = `sum <b>${sum.toFixed(2)}</b>`;
-        return span;
-      })(),
-      (() => {
-        const span = document.createElement('span');
-        span.textContent = `${terms.length} products`;
-        return span;
-      })()
-    );
+    for (const [label, value] of [
+      ['cell', `${row + 1},${col + 1}`],
+      ['sum', sum.toFixed(2)],
+      ['products', String(terms.length)],
+    ]) {
+      const span = document.createElement('span');
+      span.innerHTML = `${label} <b>${value}</b>`;
+      info.append(span);
+    }
   }
 
   const kernelTabs = segmented({
